@@ -1,0 +1,18 @@
+name: Build SPACE JAM
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, Win32]
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -G "Visual Studio 17 2022" -A ${{ matrix.arch }}
+      - run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPACE-JAM-${{ matrix.arch }}
+          path: build/SpaceJam_artefacts/Release/
+          if-no-files-found: error
