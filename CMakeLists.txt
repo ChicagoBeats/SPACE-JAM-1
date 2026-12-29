@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-project(SpaceJam VERSION 0.3.0 LANGUAGES C CXX)
+project(SpaceJam VERSION 0.3.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 if(WIN32)
   add_compile_definitions(_WIN32_WINNT=0x0601 WINVER=0x0601)
@@ -8,11 +8,12 @@ endif()
 include(FetchContent)
 FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 7.0.12 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
-juce_add_plugin(SpaceJam PRODUCT_NAME "SPACE JAM" COMPANY_NAME "Hazel Bandz"
+juce_add_plugin(SpaceJam PRODUCT_NAME "SPACE JAM" COMPANY_NAME "Hazel Bandz" BUNDLE_ID com.hazelbandz.spacejam
   PLUGIN_MANUFACTURER_CODE Hzbz PLUGIN_CODE Sjam FORMATS VST3 Standalone
   IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE VST3_CATEGORIES Instrument Synth)
-file(GLOB ART CONFIGURE_DEPENDS assets/*.jpg)
+file(ARCHIVE_EXTRACT INPUT "${CMAKE_CURRENT_SOURCE_DIR}/art.zip" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/art")
+file(GLOB ART "${CMAKE_CURRENT_BINARY_DIR}/art/*.jpg")
 juce_add_binary_data(Art SOURCES ${ART})
-target_sources(SpaceJam PRIVATE Source/Plugin.cpp)
+target_sources(SpaceJam PRIVATE Plugin.cpp)
 target_compile_definitions(SpaceJam PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(SpaceJam PRIVATE Art juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags)
